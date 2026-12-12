@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useCallback, useRef } from "react";
 
 interface ReceiptUploaderProps {
@@ -93,10 +94,13 @@ export default function ReceiptUploader({
           </div>
         ) : preview ? (
           <div className="flex flex-col items-center gap-3">
-            <img
+            <Image
               src={preview}
               alt="Receipt preview"
-              className="max-h-48 rounded-lg shadow-sm"
+              width={0}
+              height={0}
+              unoptimized
+              className="h-48 w-auto rounded-lg shadow-sm"
             />
             <p className="text-sm text-gray-500">
               Click or drop to upload a different receipt

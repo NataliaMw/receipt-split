@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
+      model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
       max_tokens: 2048,
       messages: [
         {
@@ -69,7 +69,25 @@ Rules:
     }
 
     const data = JSON.parse(jsonMatch[0]);
-    return NextResponse.json(data);
+    const validItems =
+      Array.isArray(data.items) &&
+      data.items.every(
+        (item: { name?: unknown; price?: unknown }) =>
+          typeof item?.name === "string" && typeof item?.price === "number"
+      );
+    if (!validItems) {
+      return NextResponse.json(
+        { error: "Could not read line items from that receipt" },
+        { status: 500 }
+      );
+    }
+    return NextResponse.json({
+      items: data.items,
+      subtotal: data.subtotal ?? null,
+      tax: data.tax ?? null,
+      tip: data.tip ?? null,
+      total: data.total ?? null,
+    });
   } catch (error) {
     console.error("Extract error:", error);
     return NextResponse.json(

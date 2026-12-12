@@ -1,55 +1,45 @@
-# Receipt Split
+# receipt split
 
-A web app that lets you upload a photo of a receipt, automatically extracts line items using Claude's vision API, and helps you split the bill among friends.
+Photo of a receipt in, who owes what out.
 
-## Features
+![receipt split with five items assigned to two people and the totals worked out](./docs/screenshot.png)
 
-- **Receipt scanning** — Drag and drop or click to upload a receipt photo. Claude extracts every line item, tax, and tip automatically.
-- **People management** — Add the people at the table with a quick input.
-- **Item assignment** — Tap a person's name on any item to assign it. Items can be split between multiple people.
-- **Smart splitting** — Tax and tip are distributed proportionally based on each person's share of the subtotal.
-- **Bulk actions** — Assign all items to everyone (equal split) or clear all assignments with one click.
+The screenshot uses a sample extraction so it can be captured without an API key. With a key, Claude reads the photo.
 
-## Getting Started
+## What it does
 
-### Prerequisites
+- Upload a receipt photo and Claude's vision API pulls out every line item, tax and tip
+- Add the people at the table and tap their names on each item; an item can be shared by several people
+- Tax and tip are split in proportion to what each person ordered
+- Everything is counted in cents, so the shares always add up to the bill to the penny
 
-- Node.js 20+
-- An [Anthropic API key](https://console.anthropic.com/)
+## Run it
 
-### Setup
+It needs a server for the Anthropic call, so there is no hosted demo. Your key stays on your machine.
 
 ```bash
-git clone https://github.com/NataliaMw/receipt-split.git
-cd receipt-split
 npm install
+cp .env.example .env.local
 ```
 
-Create a `.env.local` file in the project root:
-
-```
-ANTHROPIC_API_KEY=your_key_here
-```
-
-### Run
+Put your [Anthropic API key](https://console.anthropic.com/) in `.env.local`, then:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Set `ANTHROPIC_MODEL` in `.env.local` to use a different Claude model than the default (`claude-sonnet-5-5`).
 
-## How It Works
+```bash
+npm test
+npm run lint
+npm run build
+```
 
-1. Upload a receipt image (JPG, PNG, etc.)
-2. The image is sent to Claude's vision API which returns structured JSON with item names and prices
-3. Add the people splitting the bill
-4. Click person names on each item to assign them
-5. The split summary shows what each person owes, including their proportional share of tax and tip
+## How it works
 
-## Tech Stack
+`src/app/api/extract/route.ts` sends the image to Claude and checks that the reply has real line items before the page sees it. `src/lib/split.ts` does the maths in integer cents: odd cents go to the first people on an item, and the proportional tax and tip use largest-remainder rounding so nothing is lost. `src/lib/split.test.ts` covers it.
 
-- [Next.js](https://nextjs.org/) (App Router)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Anthropic Claude API](https://docs.anthropic.com/) (vision)
+## What I would do next
+
+Let you fix a misread price or name before splitting, since receipt photos are never perfect.

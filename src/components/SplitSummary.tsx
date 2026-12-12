@@ -1,45 +1,13 @@
 "use client";
 
-import { ReceiptItem, Person, Split } from "@/lib/types";
+import { ReceiptItem, Person } from "@/lib/types";
+import { calculateSplits } from "@/lib/split";
 
 interface SplitSummaryProps {
   items: ReceiptItem[];
   people: Person[];
   tax: number | null;
   tip: number | null;
-}
-
-function calculateSplits(
-  items: ReceiptItem[],
-  people: Person[],
-  tax: number | null,
-  tip: number | null
-): Split[] {
-  const itemsTotal = items.reduce((sum, item) => sum + item.price, 0);
-  const extras = (tax ?? 0) + (tip ?? 0);
-
-  return people.map((person) => {
-    const personItems: { name: string; amount: number }[] = [];
-    let personSubtotal = 0;
-
-    items.forEach((item) => {
-      if (item.assignedTo.includes(person.id)) {
-        const share = item.price / item.assignedTo.length;
-        personItems.push({ name: item.name, amount: share });
-        personSubtotal += share;
-      }
-    });
-
-    const proportionalExtras =
-      itemsTotal > 0 ? (personSubtotal / itemsTotal) * extras : 0;
-
-    return {
-      personId: person.id,
-      personName: person.name,
-      items: personItems,
-      total: personSubtotal + proportionalExtras,
-    };
-  });
 }
 
 export default function SplitSummary({
